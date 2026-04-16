@@ -14,6 +14,7 @@ readme = "readme.md"
 
 [workspace.dependencies]
 avian3d = { version = "0.8.0", default-features = false }
+bevy_rapier3d = { version = "0.37.0", default-features = false }
 serde = { version = "1", default-features = false, features = ["alloc"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 slotmap = { version = "1", default-features = false }
@@ -63,6 +64,7 @@ bevy_rerecast = { version = "0.6", path = "crates/bevy_rerecast", default-featur
 bevy_rerecast_core = { version = "0.6", path = "crates/bevy_rerecast_core", default-features = false }
 bevy_rerecast_editor_integration = { version = "0.6", path = "crates/bevy_rerecast_editor_integration", default-features = false }
 avian_rerecast = { version = "0.7", path = "crates/avian_rerecast", default-features = false }
+rapier_rerecast = { version = "0.7", path = "crates/rapier_rerecast", default-features = false }
 test_utils = { version = "0.1", path = "crates/test_utils", default-features = false }
 
 # Other stuffs
