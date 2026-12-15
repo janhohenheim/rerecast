@@ -78,7 +78,7 @@ fn setup(
 
     commands.spawn((
         DirectionalLight {
-            shadows_enabled: true,
+            shadow_maps_enabled: true,
             ..default()
         },
         Transform::default().looking_to(Vec3::new(0.5, -1.0, 0.3), Vec3::Y),
@@ -111,7 +111,7 @@ fn generate_navmesh(mut generator: NavmeshGenerator, mut commands: Commands) {
 }
 
 fn configure_camera(
-    trigger: On<Add, Camera>,
+    trigger: On<Add<Camera>>,
     mut commands: Commands,
     asset_server: Res<AssetServer>,
 ) {

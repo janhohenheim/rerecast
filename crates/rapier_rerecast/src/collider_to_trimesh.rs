@@ -3,8 +3,8 @@
 use bevy_math::{Quat, Vec3, Vec3A};
 use bevy_rapier3d::{
     geometry::Collider,
-    na::Isometry,
     parry::{
+        math::Pose,
         shape::{Compound, TypedShape},
         transformation::utils,
     },
@@ -108,8 +108,8 @@ fn shape_to_trimesh(
         TypedShape::HalfSpace(_half_space) => return None,
         TypedShape::Custom(_shape) => return None,
     };
-    let mut vertices = utils::scaled(vertices, scale.into());
-    utils::transform(&mut vertices, Isometry::from_parts(pos.into(), rot.into()));
+    let mut vertices = utils::scaled(vertices, scale);
+    utils::transform(&mut vertices, Pose::from_parts(pos, rot));
 
     let indices_len = indices.len();
     Some(TriMesh {
@@ -129,8 +129,8 @@ fn compound_trimesh(
     compound.shapes().iter().fold(
         TriMesh::default(),
         |mut compound_trimesh, (sub_pos, shape)| {
-            let pos = pos + rot.mul_vec3(sub_pos.translation.into());
-            let rot = rot.mul_quat(sub_pos.rotation.into()).normalize();
+            let pos = pos + rot.mul_vec3(sub_pos.translation);
+            let rot = rot.mul_quat(sub_pos.rotation).normalize();
             let Some(trimesh) =
                 // No need to track recursive compounds because parry panics on nested compounds anyways lol
                 shape_to_trimesh(&shape.as_typed_shape(), pos, rot, subdivisions, scale)
@@ -179,15 +179,15 @@ mod tests {
         let got_z = aabb.max.z - aabb.min.z;
 
         assert!(
-            (got_x - expect_x).abs() < f32::EPSILON,
+            bevy_math::ops::abs(got_x - expect_x) < f32::EPSILON,
             "{name} X should be ~{expect_x}, got {got_x}",
         );
         assert!(
-            (got_y - expect_y).abs() < f32::EPSILON,
+            bevy_math::ops::abs(got_y - expect_y) < f32::EPSILON,
             "{name} Y should be ~{expect_y}, got {got_y}",
         );
         assert!(
-            (got_z - expect_z).abs() < f32::EPSILON,
+            bevy_math::ops::abs(got_z - expect_z) < f32::EPSILON,
             "{name} Z should be ~{expect_z}, got {got_z}",
         );
     }
