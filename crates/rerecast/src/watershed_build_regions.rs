@@ -565,7 +565,7 @@ impl CompactHeightfield {
                     let nr = src_reg[a_index];
                     if nr.intersects(RegionId::BORDER_REGION) {
                         // Do not take borders into account.
-                        break;
+                        continue;
                     }
                     if nr != RegionId::NONE && nr != region {
                         ar = nr;
@@ -987,4 +987,57 @@ pub enum BuildRegionsError {
     /// The region ID overflowed.
     #[error("Region ID overflow")]
     RegionIdOverflow,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CompactCell, CompactSpan};
+
+    #[test]
+    fn flood_region_checks_neighbours_after_a_border() {
+        // A row of three cells: a border, the cell to flood, and another region.
+        let border = RegionId::from(1) | RegionId::BORDER_REGION;
+        let other = RegionId::from(2);
+        let mut src_reg = [border, RegionId::NONE, other];
+
+        let mut chf = CompactHeightfield {
+            width: 3,
+            height: 1,
+            dist: vec![0; 3],
+            areas: vec![AreaType::DEFAULT_WALKABLE; 3],
+            ..Default::default()
+        };
+        for x in 0..3 {
+            let mut cell = CompactCell::default();
+            cell.set_index(x);
+            cell.set_count(1);
+            chf.cells.push(cell);
+
+            let mut span = CompactSpan::default();
+            span.set_con(0, (x > 0).then_some(0));
+            span.set_con(1, None);
+            span.set_con(2, (x < 2).then_some(0));
+            span.set_con(3, None);
+            chf.spans.push(span);
+        }
+
+        let entry = LevelStackEntry {
+            x: 1,
+            z: 0,
+            index: Some(1),
+        };
+        let flooded = chf.flood_region(
+            &entry,
+            0,
+            RegionId::from(3),
+            &mut src_reg,
+            &mut [0; 3],
+            &mut Vec::new(),
+        );
+
+        // The cell touches another region, so it can't start a new one.
+        assert!(!flooded);
+        assert_eq!(src_reg, [border, RegionId::NONE, other]);
+    }
 }
